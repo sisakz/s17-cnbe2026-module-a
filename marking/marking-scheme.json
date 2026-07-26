@@ -1,1 +1,681 @@
-{}
+{
+  "totalMark": 34.0,
+  "wsosSections": {
+    "1": "Work organization and management",
+    "2": "Communication and interpersonal skills",
+    "3": "Design Implementation",
+    "4": "Frontend Development",
+    "5": "Backend Development"
+  },
+  "subCriterions": [
+    {
+      "name": "Authentication",
+      "aspects": [
+        {
+          "type": "measurement",
+          "description": "POST /login returns 200 with token and user object (id, name, email, role)",
+          "maxMark": 0.5,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        },
+        {
+          "type": "measurement",
+          "description": "POST /login returns 401 with message \"Invalid credentials\" for wrong credentials",
+          "maxMark": 0.25,
+          "wsosSection": 2,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        },
+        {
+          "type": "measurement",
+          "description": "POST /login rejects deactivated staff accounts with 401",
+          "maxMark": 0.25,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        },
+        {
+          "type": "measurement",
+          "description": "POST /logout invalidates the token and returns 200 — subsequent requests with the old token get 401",
+          "maxMark": 0.5,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        },
+        {
+          "type": "measurement",
+          "description": "All protected endpoints return 401 {\"message\": \"Unauthenticated\"} without a valid Bearer token",
+          "maxMark": 0.75,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        },
+        {
+          "type": "measurement",
+          "description": "Staff and passenger tokens are separate systems — each is rejected on the other's endpoints (401 both directions)",
+          "maxMark": 0.75,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        },
+        {
+          "type": "measurement",
+          "description": "Passwords are stored hashed in the database",
+          "maxMark": 0.5,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        },
+        {
+          "type": "measurement",
+          "description": "Auth error responses use the exact JSON messages specified",
+          "maxMark": 0.5,
+          "wsosSection": 2,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Terminals",
+      "aspects": [
+        {
+          "type": "measurement",
+          "description": "GET /terminals returns all terminals with items_in_storage_count and open_claims_count, no pagination",
+          "maxMark": 0.5,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        },
+        {
+          "type": "measurement",
+          "description": "open_claims_count counts claims with status submitted or under-review only",
+          "maxMark": 0.25,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        },
+        {
+          "type": "measurement",
+          "description": "GET /terminals/{id} returns the terminal with counts; 404 for unknown id",
+          "maxMark": 0.25,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        },
+        {
+          "type": "measurement",
+          "description": "GET /terminals/{id}/items returns that terminal's items (paginated, ?status filter)",
+          "maxMark": 0.5,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        },
+        {
+          "type": "measurement",
+          "description": "Agents see only their assigned terminals in the list and get 403 on unassigned terminal detail",
+          "maxMark": 0.5,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Found Items",
+      "aspects": [
+        {
+          "type": "measurement",
+          "description": "GET /items returns paginated list with nested terminal and registered_by objects, newest first",
+          "maxMark": 0.5,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        },
+        {
+          "type": "measurement",
+          "description": "?status, ?category and ?terminal_id filters return the correct subsets",
+          "maxMark": 0.5,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        },
+        {
+          "type": "measurement",
+          "description": "?search matches brand or description",
+          "maxMark": 0.25,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        },
+        {
+          "type": "measurement",
+          "description": "GET /items/{id} returns the full item; 404 for unknown id",
+          "maxMark": 0.25,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        },
+        {
+          "type": "measurement",
+          "description": "POST /items returns 201 with auto-generated FI-XXXXXXXX reference code and status registered",
+          "maxMark": 0.75,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        },
+        {
+          "type": "measurement",
+          "description": "POST /items validates required fields, category enum, and found_on not in the future (422 with errors object)",
+          "maxMark": 0.5,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        },
+        {
+          "type": "measurement",
+          "description": "Agents can register items only at their assigned terminals (403 otherwise); admins at any terminal",
+          "maxMark": 0.5,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        },
+        {
+          "type": "measurement",
+          "description": "PUT /items/{id} updates details (200); status and reference_code cannot be changed via this endpoint",
+          "maxMark": 0.5,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        },
+        {
+          "type": "measurement",
+          "description": "Agents see only items at their assigned terminals (list and detail scoping)",
+          "maxMark": 0.5,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        },
+        {
+          "type": "measurement",
+          "description": "Item registration writes an activity log",
+          "maxMark": 0.25,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Item Lifecycle",
+      "aspects": [
+        {
+          "type": "measurement",
+          "description": "registered → in-storage requires a storage shelf — 422 without one; shelf may be sent in the same request",
+          "maxMark": 0.75,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        },
+        {
+          "type": "measurement",
+          "description": "in-storage → donated / disposed allowed only when found_on is more than 60 days ago",
+          "maxMark": 0.75,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        },
+        {
+          "type": "measurement",
+          "description": "Retention violation returns 422 with message \"Item is still within the retention period\"",
+          "maxMark": 0.25,
+          "wsosSection": 2,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        },
+        {
+          "type": "measurement",
+          "description": "matched and returned cannot be set directly via PATCH (422 — managed by the claim workflow)",
+          "maxMark": 0.5,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        },
+        {
+          "type": "measurement",
+          "description": "All other invalid item transitions return 422",
+          "maxMark": 0.5,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        },
+        {
+          "type": "measurement",
+          "description": "Successful status changes return 200 with the updated item",
+          "maxMark": 0.5,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        },
+        {
+          "type": "measurement",
+          "description": "Every item status change writes an activity log",
+          "maxMark": 0.25,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Claims Processing",
+      "aspects": [
+        {
+          "type": "measurement",
+          "description": "GET /claims returns paginated list with nested passenger, terminal and matched_item, newest first",
+          "maxMark": 0.5,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        },
+        {
+          "type": "measurement",
+          "description": "?status, ?category and ?terminal_id filters return the correct subsets",
+          "maxMark": 0.5,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        },
+        {
+          "type": "measurement",
+          "description": "GET /claims/{id} returns the full claim, 404 for unknown id; matched claims expose matched_item (id, reference_code, storage_shelf)",
+          "maxMark": 0.5,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        },
+        {
+          "type": "measurement",
+          "description": "PATCH /claims/{id}/status: submitted → under-review works (claim pick-up)",
+          "maxMark": 0.5,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        },
+        {
+          "type": "measurement",
+          "description": "PATCH /claims/{id}/status rejects statuses owned by dedicated endpoints and invalid transitions (422)",
+          "maxMark": 0.5,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        },
+        {
+          "type": "measurement",
+          "description": "POST /claims/{id}/reject rejects open claims (200, optional reason); non-open claims 422",
+          "maxMark": 0.5,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        },
+        {
+          "type": "measurement",
+          "description": "Agents are scoped to their assigned terminals for claim list and detail (403 cross-terminal)",
+          "maxMark": 0.75,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        },
+        {
+          "type": "measurement",
+          "description": "Claim status changes write activity logs",
+          "maxMark": 0.25,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Match Engine and Resolution",
+      "aspects": [
+        {
+          "type": "measurement",
+          "description": "GET /claims/{id}/matches considers only in-storage items of the claim's category",
+          "maxMark": 0.5,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        },
+        {
+          "type": "measurement",
+          "description": "Attribute scores computed exactly: brand match 30, colour match 25 (both case-insensitive), same terminal 20",
+          "maxMark": 1,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        },
+        {
+          "type": "measurement",
+          "description": "Date proximity tiers scored exactly: 0-1 days 25, 2-3 days 15, 4-7 days 5, 8+ days 0",
+          "maxMark": 0.5,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        },
+        {
+          "type": "measurement",
+          "description": "Only items scoring 40+ returned, sorted score desc → found_on desc → id asc, each with score and breakdown",
+          "maxMark": 0.75,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        },
+        {
+          "type": "measurement",
+          "description": "Suggestions available only for submitted / under-review claims (422 otherwise)",
+          "maxMark": 0.25,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        },
+        {
+          "type": "measurement",
+          "description": "POST /claims/{id}/match links claim and item (both matched); requires claim under-review and item in-storage (422 otherwise)",
+          "maxMark": 1,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        },
+        {
+          "type": "measurement",
+          "description": "Releasing a matched claim (PATCH → under-review) clears matched_item and returns the item to in-storage",
+          "maxMark": 0.5,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        },
+        {
+          "type": "measurement",
+          "description": "POST /claims/{id}/resolve: matched claim → resolved with resolved_at auto-set; item → returned",
+          "maxMark": 0.75,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        },
+        {
+          "type": "measurement",
+          "description": "Resolve refused for claims that are not matched (422)",
+          "maxMark": 0.25,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        },
+        {
+          "type": "measurement",
+          "description": "Match, release and resolve write activity logs referencing the claim and item",
+          "maxMark": 0.5,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "aspects": [
+        {
+          "type": "measurement",
+          "description": "GET /dashboard/stats returns correct total_items, items_in_storage, total_claims, open_claims, today_items, today_claims",
+          "maxMark": 0.5,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        },
+        {
+          "type": "measurement",
+          "description": "items_by_category and claims_by_status return correct counts with all keys present",
+          "maxMark": 0.5,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        },
+        {
+          "type": "measurement",
+          "description": "recent_claims contains the 5 most recent claims, newest first",
+          "maxMark": 0.25,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        },
+        {
+          "type": "measurement",
+          "description": "Agent dashboard stats are scoped to their assigned terminals (different totals than admin)",
+          "maxMark": 0.5,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        },
+        {
+          "type": "measurement",
+          "description": "GET /dashboard/activity returns the 20 most recent staff entries, newest first — passenger actions (no user) excluded",
+          "maxMark": 0.5,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        },
+        {
+          "type": "measurement",
+          "description": "GET /my-terminals returns the agent's terminals with todays_items and open_claims; 403 for admins",
+          "maxMark": 0.75,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Passenger Portal",
+      "aspects": [
+        {
+          "type": "measurement",
+          "description": "POST /passenger/register creates the account and returns 201 with token and profile (immediate login)",
+          "maxMark": 0.5,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        },
+        {
+          "type": "measurement",
+          "description": "Register validates unique email, password min 8 chars, and required address fields (422 with errors)",
+          "maxMark": 0.5,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        },
+        {
+          "type": "measurement",
+          "description": "POST /passenger/login returns 200 with token and passenger object; 401 for invalid credentials or deactivated accounts",
+          "maxMark": 0.5,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        },
+        {
+          "type": "measurement",
+          "description": "GET /passenger/claims returns only the passenger's own claims, paginated, without the passenger object; ?status filter",
+          "maxMark": 1,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        },
+        {
+          "type": "measurement",
+          "description": "GET /passenger/claims/{id} returns 404 when the claim is not owned by the authenticated passenger",
+          "maxMark": 0.25,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        },
+        {
+          "type": "measurement",
+          "description": "POST /passenger/claims returns 201 with auto CL-XXXXXXXX code and status submitted; validation 422; activity log written with no user",
+          "maxMark": 1,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        },
+        {
+          "type": "measurement",
+          "description": "POST /passenger/claims/{id}/withdraw: own open claim → withdrawn (200); non-open claims 422",
+          "maxMark": 0.5,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        },
+        {
+          "type": "measurement",
+          "description": "Profile GET/PUT include all fields including address; password and api_token are never exposed",
+          "maxMark": 0.5,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        },
+        {
+          "type": "measurement",
+          "description": "GET /claims/track/{referenceCode} works without auth, returns the status subset without passenger data; 404 for unknown codes",
+          "maxMark": 0.25,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        }
+      ]
+    },
+    {
+      "name": "General API Quality",
+      "aspects": [
+        {
+          "type": "measurement",
+          "description": "Consistent JSON response format ({\"data\": ...} success, {\"message\": ...} errors) and CORS headers enabled",
+          "maxMark": 0.25,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        },
+        {
+          "type": "measurement",
+          "description": "Exact HTTP status codes as specified throughout (200, 201, 401, 403, 404, 422) — framework defaults overridden where they differ",
+          "maxMark": 0.25,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        },
+        {
+          "type": "measurement",
+          "description": "Paginated endpoints return 15 per page with data, links, meta structure",
+          "maxMark": 0.25,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        },
+        {
+          "type": "measurement",
+          "description": "API passes the suite at its deployed base URL (works mounted at a domain root or sub-path)",
+          "maxMark": 0.25,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        },
+        {
+          "type": "measurement",
+          "description": "items_by_category and claims_by_status return correct counts with all keys present",
+          "maxMark": 0.25,
+          "wsosSection": 5,
+          "calculation": {
+            "type": "pass-or-fail"
+          }
+        },
+        {
+          "type": "judgement",
+          "description": "Code quality — modular, DRY, separation of concerns, meaningful comments",
+          "maxMark": 0.75,
+          "wsosSection": 5,
+          "judgementScoreDescription": [
+            "Monolithic code, no structure, no comments",
+            "Some structure but repetitive, inconsistent patterns",
+            "Well-organised with clear separation, minor issues",
+            "Excellent — clean architecture, DRY, consistent patterns, useful engineering comments"
+          ]
+        }
+      ]
+    }
+  ]
+}
